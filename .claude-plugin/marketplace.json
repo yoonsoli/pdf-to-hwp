@@ -1,0 +1,14 @@
+{
+  "name": "pdf-to-hwp",
+  "owner": {
+    "name": "yoonsoli",
+    "url": "https://github.com/yoonsoli"
+  },
+  "plugins": [
+    {
+      "name": "pdf-to-hwp",
+      "source": "./",
+      "description": "PDF/이미지/MD/DOCX 문서를 한컴오피스에서 편집 가능한 HWPX로 변환 (rhwp 기반, 시험지·일반 문서 모드)"
+    }
+  ]
+}

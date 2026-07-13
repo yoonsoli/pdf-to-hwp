@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 300" font-family="'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7C5CFC"/><stop offset="1" stop-color="#5B3DF5"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1F4E79"/><stop offset="1" stop-color="#0F2E4D"/>
+    </linearGradient>
+    <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0BA37F"/><stop offset="1" stop-color="#067A5E"/>
+    </linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#8A93A6"/>
+    </marker>
+  </defs>
+
+  <!-- 1단계: AI로 PDF 생성 -->
+  <rect x="20" y="60" width="250" height="180" rx="18" fill="url(#g1)"/>
+  <text x="145" y="105" text-anchor="middle" font-size="30">✨</text>
+  <text x="145" y="145" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">AI로 문서 생성</text>
+  <text x="145" y="175" text-anchor="middle" font-size="13.5" fill="#E4DDFF">Claude 아티팩트·어떤 도구든</text>
+  <text x="145" y="196" text-anchor="middle" font-size="13.5" fill="#E4DDFF">보고서 · 시험지 · 소개자료 PDF</text>
+
+  <path d="M 278 150 L 342 150" stroke="#8A93A6" stroke-width="3" marker-end="url(#arr)"/>
+  <text x="310" y="136" text-anchor="middle" font-size="12" fill="#8A93A6">PDF</text>
+
+  <!-- 2단계: pdf-to-hwp 스킬 -->
+  <rect x="350" y="40" width="300" height="220" rx="18" fill="url(#g2)"/>
+  <text x="500" y="83" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF">pdf-to-hwp 스킬</text>
+  <text x="500" y="106" text-anchor="middle" font-size="12.5" fill="#A8C4E0">Claude Code에서 한 마디로 실행</text>
+
+  <rect x="378" y="124" width="244" height="34" rx="9" fill="#FFFFFF" fill-opacity="0.13"/>
+  <text x="500" y="146" text-anchor="middle" font-size="13.5" fill="#DCE9F7">1&#8195;Claude Vision이 구조·스타일 인식</text>
+  <rect x="378" y="166" width="244" height="34" rx="9" fill="#FFFFFF" fill-opacity="0.13"/>
+  <text x="500" y="188" text-anchor="middle" font-size="13.5" fill="#DCE9F7">2&#8195;rhwp 엔진으로 HWPX 생성</text>
+  <rect x="378" y="208" width="244" height="34" rx="9" fill="#FFFFFF" fill-opacity="0.13"/>
+  <text x="500" y="230" text-anchor="middle" font-size="13.5" fill="#DCE9F7">3&#8195;표·이미지·스타일 후처리 4종</text>
+
+  <path d="M 658 150 L 722 150" stroke="#8A93A6" stroke-width="3" marker-end="url(#arr)"/>
+  <text x="690" y="136" text-anchor="middle" font-size="12" fill="#8A93A6">HWPX</text>
+
+  <!-- 3단계: 편집 가능한 HWP -->
+  <rect x="730" y="60" width="230" height="180" rx="18" fill="url(#g3)"/>
+  <text x="845" y="105" text-anchor="middle" font-size="30">📝</text>
+  <text x="845" y="145" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">편집 가능한 HWP</text>
+  <text x="845" y="175" text-anchor="middle" font-size="13.5" fill="#CFF3E6">원본 색감의 실제 표 · 제목 스타일</text>
+  <text x="845" y="196" text-anchor="middle" font-size="13.5" fill="#CFF3E6">한컴오피스에서 바로 수정</text>
+</svg>
