@@ -10,6 +10,7 @@
   <a href="https://github.com/edwardkim/rhwp"><img src="https://img.shields.io/badge/Engine-rhwp-orange" alt="rhwp"/></a>
   <a href="https://claude.com/claude-code"><img src="https://img.shields.io/badge/Claude%20Code-Skill-5B3DF5" alt="Claude Code Skill"/></a>
   <img src="https://img.shields.io/badge/HWPX-%ED%8E%B8%EC%A7%91%20%EA%B0%80%EB%8A%A5-067A5E" alt="HWPX"/>
+  <img src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux%20%C2%B7%20Windows-%EC%A7%80%EC%9B%90-4A90D9" alt="macOS / Linux / Windows"/>
 </p>
 
 <p align="center">
@@ -50,18 +51,29 @@ flowchart LR
 
 ## 📦 요구사항
 
-- macOS + [Claude Code](https://claude.com/claude-code) (Linux도 동작 예상, 미검증)
-- Rust 툴체인 · poppler(`pdftoppm`) · ImageMagick → **`install.sh`가 전부 설치**
+- [Claude Code](https://claude.com/claude-code) — macOS · Linux · Windows (Windows는 [Git for Windows](https://git-scm.com/download/win) 권장 — Claude Code가 Bash 명령을 Git Bash로 실행)
+- Python 3 — 모든 헬퍼가 Python이라 OS 무관하게 동작
+- Rust 툴체인 · poppler(또는 PyMuPDF) · ImageMagick(또는 Pillow) → **셋업 스크립트가 전부 설치**
 - [rhwp](https://github.com/edwardkim/rhwp) 소스 빌드 (`~/workspace/rhwp`, 최초 1회 약 3분)
 
 ## 🚀 설치
 
 ### 방법 1 — 전역 스킬
 
+**macOS / Linux:**
+
 ```bash
 git clone https://github.com/yoonsoli/pdf-to-hwp.git ~/.claude/skills/pdf-to-hwp-repo
 ln -s ~/.claude/skills/pdf-to-hwp-repo/skills/pdf-to-hwp ~/.claude/skills/pdf-to-hwp
 bash ~/.claude/skills/pdf-to-hwp-repo/install.sh   # 실행 환경 셋업 (1회)
+```
+
+**Windows (PowerShell):**
+
+```powershell
+git clone https://github.com/yoonsoli/pdf-to-hwp.git "$HOME\.claude\skills\pdf-to-hwp-repo"
+New-Item -ItemType Junction -Path "$HOME\.claude\skills\pdf-to-hwp" -Target "$HOME\.claude\skills\pdf-to-hwp-repo\skills\pdf-to-hwp"
+powershell -ExecutionPolicy Bypass -File "$HOME\.claude\skills\pdf-to-hwp-repo\install.ps1"   # 실행 환경 셋업 (1회)
 ```
 
 ### 방법 2 — Claude Code 플러그인
@@ -73,7 +85,7 @@ Claude Code 안에서:
 /plugin install pdf-to-hwp@pdf-to-hwp
 ```
 
-설치 후 실행 환경 셋업(1회): 플러그인 디렉토리의 `install.sh`를 실행하거나, Claude에게 "pdf-to-hwp 환경 셋업해줘"라고 요청하세요.
+설치 후 실행 환경 셋업(1회): 플러그인 디렉토리의 `install.sh`(macOS/Linux) 또는 `install.ps1`(Windows)을 실행하거나, Claude에게 "pdf-to-hwp 환경 셋업해줘"라고 요청하세요.
 
 ## 💬 사용법
 
@@ -85,22 +97,23 @@ Claude Code에서 자연어로:
 방금 만든 소개자료 PDF 전체를 HWPX로 바꿔줘
 ```
 
-의존성 점검: `bash skills/pdf-to-hwp/helpers/check_deps.sh`
+의존성 점검: `python3 skills/pdf-to-hwp/helpers/check_deps.py` (Windows: `python`)
 
 ## 🗂 구성
 
 ```
 skills/pdf-to-hwp/
 ├── SKILL.md                  # 변환 지침 — 모드 판별, #s:/#pb:/#tbl: 마커, 원본 재현 규칙 12조
-└── helpers/
-    ├── pdf_to_pngs.sh        # PDF → 페이지 PNG (+ pdftotext 교차 검증용 텍스트)
-    ├── crop_image.sh         # bbox 이미지 자르기 (ImageMagick)
+└── helpers/                  # 전부 Python — macOS/Linux/Windows 공통
+    ├── pdf_to_pngs.py        # PDF → 페이지 PNG (pdftoppm → PyMuPDF → magick 자동 선택)
+    ├── crop_image.py         # bbox 이미지 자르기 (Pillow → magick 자동 선택)
+    ├── check_deps.py         # 의존성 점검 (OS별 설치 힌트 출력)
     ├── extract_docx.py       # DOCX 입력 지원
-    ├── check_deps.sh         # 의존성 점검
     ├── embed_images.py       # <hp:pic> + BinData 직접 임베드 (rhwp #182 우회)
     ├── embed_tables.py       # 편집 가능한 <hp:tbl> 삽입 — 셀 색·병합·굵기 재현
     ├── apply_styles.py       # 스타일 마커 → HWPX charPr/paraPr (크기·색·정렬·들여쓰기)
-    └── postprocess_hwpx.py   # lineseg 제거·테두리 정정·페이지 여백(--margins)
+    ├── postprocess_hwpx.py   # lineseg 제거·테두리 정정·페이지 여백(--margins)
+    └── *.sh                  # 구버전 호환용 래퍼 (동명 .py로 위임)
 ```
 
 ## 🙏 크레딧 & 라이선스

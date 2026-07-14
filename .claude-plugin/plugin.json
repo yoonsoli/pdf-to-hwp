@@ -1,7 +1,7 @@
 {
   "name": "pdf-to-hwp",
-  "description": "PDF/이미지/MD/DOCX 문서를 한컴오피스에서 편집 가능한 HWPX로 변환하는 Claude Code 스킬 (rhwp 기반, 시험지·일반 문서 모드)",
-  "version": "0.1.0",
+  "description": "Claude Code skill that converts PDF/image/MD/DOCX documents into HWPX files editable in Hancom Office (powered by rhwp; exam-paper and general-document modes)",
+  "version": "0.2.0",
   "author": {
     "name": "yoonsoli",
     "url": "https://github.com/yoonsoli"

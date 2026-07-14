@@ -1,6 +1,6 @@
 ---
 name: pdf-to-hwp
-description: PDF/이미지/MD/DOCX 문서를 한컴오피스에서 편집 가능한 HWPX 파일로 변환합니다. 시험지(문제·선택지·지문)와 일반 문서(보고서·공문·텍스트 문서) 두 모드를 지원합니다. Claude가 문서를 직접 읽어(Vision) 구조를 인식하고, rhwp 오픈소스(build-from-ingest)로 HWPX를 생성합니다. 트리거 - "PDF를 HWP로 변환", "한글 파일로 만들어줘", "HWPX로 바꿔줘", "시험지 변환", "/pdf-to-hwp".
+description: Converts PDF/image/MD/DOCX documents into HWPX files editable in Hancom Office. Supports two modes - exam papers (questions, choices, passages) and general documents (reports, official letters, text documents). Claude reads the document directly (Vision) to recognize its structure, then generates HWPX via the rhwp open-source tool (build-from-ingest). Triggers - "convert PDF to HWP", "PDF를 HWP로 변환", "한글 파일로 만들어줘", "HWPX로 바꿔줘", "시험지 변환", "/pdf-to-hwp".
 ---
 
 # pdf-to-hwp — PDF → HWPX 변환 Skill
@@ -8,16 +8,19 @@ description: PDF/이미지/MD/DOCX 문서를 한컴오피스에서 편집 가능
 ## 필수 경로
 
 ```bash
-RHWP_BIN="$HOME/workspace/rhwp/target/release/rhwp"   # rhwp 바이너리
+RHWP_BIN="$HOME/workspace/rhwp/target/release/rhwp"   # rhwp 바이너리 (Windows: 같은 경로의 rhwp.exe)
 RHWP_REPO="$HOME/workspace/rhwp"                      # rhwp 소스 (스키마/샘플 참조용)
 HELPERS="<이 SKILL.md가 있는 디렉토리>/helpers"          # 스킬 파일 위치 기준 상대 경로
+PY=python3                                             # python3가 없으면 python (Windows 기본)
 ```
 
 `HELPERS`는 설치 방식에 따라 달라진다 — 이 SKILL.md 파일이 위치한 디렉토리의 `helpers/` 하위를 쓰면 된다 (전역 설치: `~/.claude/skills/pdf-to-hwp/helpers`, 플러그인 설치: 플러그인 디렉토리의 `skills/pdf-to-hwp/helpers`).
 
-바이너리가 없으면: `cd ~/workspace/rhwp && PATH="$HOME/.cargo/bin:$PATH" cargo build --release` (rust-toolchain.toml이 Rust 1.93.1 자동 설치). 저장소가 없으면 `git clone https://github.com/edwardkim/rhwp.git ~/workspace/rhwp` 먼저. 전체 환경 셋업은 스킬 저장소의 `install.sh` 참조.
+바이너리가 없으면: `cd ~/workspace/rhwp && PATH="$HOME/.cargo/bin:$PATH" cargo build --release` (rust-toolchain.toml이 Rust 1.93.1 자동 설치). 저장소가 없으면 `git clone https://github.com/edwardkim/rhwp.git ~/workspace/rhwp` 먼저. 전체 환경 셋업은 스킬 저장소의 `install.sh`(macOS/Linux) 또는 `install.ps1`(Windows) 참조.
 
-의존성 점검: `bash $HELPERS/check_deps.sh`
+의존성 점검: `$PY $HELPERS/check_deps.py`
+
+**OS 호환**: 헬퍼는 전부 Python 스크립트라 macOS/Linux/Windows에서 동일하게 동작한다. 이 문서의 셸 명령은 bash 기준이며 Windows에서는 Git Bash(Claude Code가 자동 사용)에서 그대로 실행된다. PowerShell만 쓰는 환경이면 변수 문법만 바꿔 같은 Python 스크립트를 호출하면 된다 (`$env:USERPROFILE\workspace\rhwp\target\release\rhwp.exe`). Windows에서 `convert` 명령은 ImageMagick이 아니라 시스템 파일시스템 변환기이므로 절대 사용하지 않는다 — 헬퍼가 알아서 Pillow/`magick`을 선택한다.
 
 ## 작동 원리
 
@@ -38,13 +41,13 @@ HELPERS="<이 SKILL.md가 있는 디렉토리>/helpers"          # 스킬 파일
 ### Step 1: 입력 정규화
 
 ```bash
-TMP=$(mktemp -d /tmp/pdf-to-hwp.XXXXXX)
+TMP=$(mktemp -d)          # PowerShell: $TMP = New-Item -ItemType Directory -Path (Join-Path $env:TEMP "pdf2hwp-$(Get-Random)")
 MEDIA_DIR="$TMP/media"
-bash $HELPERS/pdf_to_pngs.sh input.pdf "$TMP" 300   # → page_001.png, ... + text.txt(텍스트 layer 있으면)
+$PY $HELPERS/pdf_to_pngs.py input.pdf "$TMP" 300   # → page_001.png, ... + text.txt(텍스트 layer 있으면)
 ```
 
 - 이미지 입력(PNG/JPG): 그대로 Read로 분석.
-- DOCX: `python3 $HELPERS/extract_docx.py input.docx "$TMP"` → `text.txt` + `img/*.png`.
+- DOCX: `$PY $HELPERS/extract_docx.py input.docx "$TMP"` → `text.txt` + `img/*.png`.
 - MD: 직접 읽기. `![alt](path)` 이미지는 media 항목으로.
 
 ### Step 2: Vision 분석 + 모드 판별
@@ -79,17 +82,17 @@ bash $HELPERS/pdf_to_pngs.sh input.pdf "$TMP" 300   # → page_001.png, ... + te
 Step 2에서 추정한 bbox(픽셀, 좌상단 기준)마다:
 
 ```bash
-bash $HELPERS/crop_image.sh "$TMP/page_001.png" <x> <y> <w> <h> "$MEDIA_DIR/img/name.png"
+$PY $HELPERS/crop_image.py "$TMP/page_001.png" <x> <y> <w> <h> "$MEDIA_DIR/img/name.png"
 ```
 
 ### Step 5: HWPX 빌드 + 후처리 (후처리 2단계 모두 필수!)
 
 ```bash
 $RHWP_BIN build-from-ingest "$TMP/ingest.json" --media-dir "$MEDIA_DIR" -o out.hwpx
-python3 $HELPERS/embed_images.py out.hwpx "$TMP/ingest.json" "$MEDIA_DIR"   # 이미지 실제 임베드
-python3 $HELPERS/embed_tables.py out.hwpx "$TMP/tables.json"               # #tbl: → 편집 가능한 실제 표
-python3 $HELPERS/apply_styles.py out.hwpx                                  # 마커 → 제목/볼드 스타일 + 꼬리말 정규화
-python3 $HELPERS/postprocess_hwpx.py out.hwpx --margins 20,20,20,15        # lineseg/테두리 정정 + 여백
+$PY $HELPERS/embed_images.py out.hwpx "$TMP/ingest.json" "$MEDIA_DIR"   # 이미지 실제 임베드
+$PY $HELPERS/embed_tables.py out.hwpx "$TMP/tables.json"               # #tbl: → 편집 가능한 실제 표
+$PY $HELPERS/apply_styles.py out.hwpx                                  # 마커 → 제목/볼드 스타일 + 꼬리말 정규화
+$PY $HELPERS/postprocess_hwpx.py out.hwpx --margins 20,20,20,15        # lineseg/테두리 정정 + 여백
 ```
 
 **여백(--margins L,R,T,B[,머리말,꼬리말], mm 단위)**: 원본 PDF의 여백을 **측정해서 그대로** 적용한다. 페이지 PNG에서 본문 텍스트의 시작 x/y와 끝 위치를 읽고 `mm = px ÷ (이미지폭px ÷ 210)`으로 환산. (빌더 기본값은 좌우 30mm 한컴 기본 — 원본과 다르면 반드시 교정. 시험지 모드는 생략 가능.)
@@ -107,11 +110,11 @@ python3 $HELPERS/postprocess_hwpx.py out.hwpx --margins 20,20,20,15        # lin
 
 ```bash
 $RHWP_BIN dump out.hwpx        # IR 구조 확인
-unzip -l out.hwpx              # BinData/ 이미지 포함 여부
+$PY -m zipfile -l out.hwpx     # BinData/ 이미지 포함 여부 (unzip 불필요, 전 OS 동일)
 $RHWP_BIN export-pdf out.hwpx -o "$TMP/roundtrip.pdf"   # 렌더링 시각 확인 (한컴 불필요)
 ```
 
-roundtrip.pdf를 `pdftoppm`으로 PNG 변환 후 Read로 직접 보고 원본과 비교한다.
+roundtrip.pdf를 `$PY $HELPERS/pdf_to_pngs.py`로 PNG 변환 후 Read로 직접 보고 원본과 비교한다.
 
 성공 시 결과 파일 경로 + 통계(문제/문단 수, 바이트)를 보고한다.
 
@@ -250,7 +253,10 @@ ingest 스키마는 시험지 형태지만, **문단을 번호 없는 question�
 
 ## 의존성
 
-- `$RHWP_BIN` (필수) — `cargo build --release` 산출물
-- `pdftoppm`/`pdftotext` (poppler) — PDF 입력
-- `magick` (ImageMagick) — 이미지 자르기
-- `python3` + `python-docx` (선택) — DOCX 입력
+- `$RHWP_BIN` (필수) — `cargo build --release` 산출물 (Windows: `rhwp.exe`)
+- `python3` 또는 `python` (필수) — 모든 헬퍼 실행
+- PDF 입력: `pdftoppm`/`pdftotext`(poppler) **또는** PyMuPDF(`pip install pymupdf`) 중 하나
+- 이미지 자르기: Pillow(`pip install pillow`) **또는** ImageMagick(`magick`) 중 하나
+- `python-docx` (선택) — DOCX 정밀 추출
+
+셋업 스크립트: macOS/Linux `install.sh` / Windows `install.ps1` (스킬 저장소 루트)
