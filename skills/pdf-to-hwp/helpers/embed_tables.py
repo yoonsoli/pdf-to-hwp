@@ -35,6 +35,11 @@ import sys
 import tempfile
 import zipfile
 
+# Windows 콘솔/파이프의 cp949 기본 인코딩으로 한글 출력이 깨지는 것 방지
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 HWPUNIT_PER_MM = 7200 / 25.4
 
 
